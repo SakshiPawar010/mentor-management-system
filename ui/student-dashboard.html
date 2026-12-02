@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard — MentorConnect</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="navbar-brand" href="#">
+    <div class="logo-icon">🎓</div> MentorConnect
+  </a>
+  <div class="navbar-right">
+    <div class="notif-bell-wrapper" id="notif-wrapper">
+      <button class="notif-bell-btn" onclick="toggleNotifDropdown(event)">
+        🔔
+        <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+      </button>
+      <div class="notif-dropdown-panel" id="notif-dropdown">
+        <div class="notif-dropdown-header">
+          <h3>🔔 Notifications</h3>
+          <button onclick="markAllNotifsRead()" style="background:none;border:none;font-size:0.78rem;color:var(--primary);cursor:pointer;font-weight:600">Mark all read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+    <div class="profile-dropdown" id="profile-dropdown">
+      <div class="profile-trigger" id="profile-trigger">
+        <div class="avatar" id="nav-avatar">S</div>
+        <div class="profile-info">
+          <div class="profile-name" id="nav-name">Student</div>
+          <div class="profile-role">Student</div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="dropdown-menu">
+        <div class="dropdown-header">
+          <div class="avatar-lg" id="dd-avatar">S</div>
+          <div class="user-details">
+            <div class="name" id="dd-name">Student</div>
+            <div class="email" id="dd-email">—</div>
+            <span class="role-badge">Student</span>
+          </div>
+        </div>
+        <div class="dropdown-body">
+          <button class="dropdown-item" onclick="openProfileModal()"><span class="item-icon">👤</span> View Profile</button>
+          <button class="dropdown-item" onclick="showSection('profile', null); document.getElementById('profile-dropdown').classList.remove('open')"><span class="item-icon">✏️</span> Edit Profile</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item danger" onclick="logout()"><span class="item-icon">🚪</span> Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- PROFILE MODAL -->
+<div class="profile-modal-overlay" id="profile-modal-overlay">
+  <div class="profile-modal">
+    <div class="profile-modal-header">
+      <div class="avatar-xl" id="pm-avatar">S</div>
+      <div class="header-info">
+        <div class="name" id="pm-name">Student</div>
+        <div class="username" id="pm-username">@student</div>
+      </div>
+      <button class="profile-modal-close" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="profile-modal-body">
+      <div class="profile-info-grid">
+        <div class="profile-info-item"><div class="label">Full Name</div><div class="value" id="pm-info-name">—</div></div>
+        <div class="profile-info-item"><div class="label">Role</div><div class="value" id="pm-info-role">—</div></div>
+        <div class="profile-info-item"><div class="label">User ID</div><div class="value" id="pm-info-user">—</div></div>
+        <div class="profile-info-item"><div class="label">Email</div><div class="value" id="pm-info-email">—</div></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="closeProfileModal(); showSection('profile', null)">✏️ Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="#" class="active" onclick="showSection('dashboard', this)"><span class="icon">🏠</span> Dashboard</a></li>
+      <span class="sidebar-section">Mentors</span>
+      <li><a href="#" onclick="showSection('browse-mentors', this)"><span class="icon">🔍</span> Browse Mentors</a></li>
+      <span class="sidebar-section">Sessions</span>
+      <li><a href="#" onclick="showSection('my-sessions', this)"><span class="icon">📅</span> My Sessions</a></li>
+      <li><a href="#" onclick="showSection('session-notes', this)"><span class="icon">📝</span> Session Notes</a></li>
+      <span class="sidebar-section">Feedback</span>
+      <li><a href="#" onclick="showSection('feedback', this)"><span class="icon">💬</span> Give Feedback</a></li>
+      <li><a href="#" onclick="showSection('rating', this)"><span class="icon">⭐</span> Rate Mentor</a></li>
+      <span class="sidebar-section">Tools</span>
+      <li><a href="#" onclick="showSection('interview-prep', this)"><span class="icon">🤖</span> Interview Prep</a></li>
+      <li><a href="#" onclick="showSection('profile', this)"><span class="icon">👤</span> My Profile</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- DASHBOARD OVERVIEW -->
+    <section id="sec-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <h1>Welcome back, <span id="welcome-name">Student</span>! 👋</h1>
+          <p>Here's your learning overview</p>
+        </div>
+        <div class="banner-icon">🎓</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" onclick="showSection('browse-mentors', null)" style="cursor:pointer">
+          <div class="stat-icon blue">👨🏫</div>
+          <div><div class="stat-value" id="stat-mentors">—</div><div class="stat-label">Available Mentors</div></div>
+        </div>
+        <div class="stat-card" onclick="showSection('my-sessions', null)" style="cursor:pointer">
+          <div class="stat-icon green">📅</div>
+          <div><div class="stat-value" id="stat-sessions">—</div><div class="stat-label">My Sessions</div></div>
+        </div>
+        <div class="stat-card" onclick="showSection('my-sessions', null); setTimeout(() => switchSessionTab('completed', document.querySelectorAll('#sec-my-sessions .tab-btn')[2]), 300)" style="cursor:pointer">
+          <div class="stat-icon orange">✅</div>
+          <div><div class="stat-value" id="stat-completed">—</div><div class="stat-label">Completed</div></div>
+        </div>
+        <div class="stat-card" onclick="showSection('my-sessions', null); setTimeout(() => switchSessionTab('upcoming', document.querySelectorAll('#sec-my-sessions .tab-btn')[1]), 300)" style="cursor:pointer">
+          <div class="stat-icon red">📖</div>
+          <div><div class="stat-value" id="stat-booked">—</div><div class="stat-label">Upcoming</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Available Sessions</h2></div>
+        <div id="dashboard-sessions"><div class="loading-overlay"><div class="spinner"></div></div></div>
+      </div>
+    </section>
+
+    <!-- BROWSE MENTORS -->
+    <section id="sec-browse-mentors" style="display:none">
+      <div class="page-header"><h1>Browse Mentors</h1><p>Find the right mentor for you</p></div>
+      <div class="search-bar">
+        <input type="text" id="mentor-search" class="form-control" placeholder="Search by expertise..." oninput="filterMentors()"/>
+        <button class="btn btn-primary" onclick="loadMentors()">🔄 Refresh</button>
+      </div>
+      <div id="mentors-grid" class="mentors-grid"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- MY SESSIONS -->
+    <section id="sec-my-sessions" style="display:none">
+      <div class="page-header"><h1>My Sessions</h1><p>Track your booked and upcoming sessions</p></div>
+      <div class="card">
+        <div class="card-header">
+          <h2>All Sessions</h2>
+          <button class="btn btn-primary btn-sm" onclick="loadMySessions()">🔄 Refresh</button>
+        </div>
+        <div class="tabs" style="margin-bottom:16px">
+          <button class="tab-btn active" onclick="switchSessionTab('all', this)">All</button>
+          <button class="tab-btn" onclick="switchSessionTab('upcoming', this)">Upcoming</button>
+          <button class="tab-btn" onclick="switchSessionTab('completed', this)">Completed</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Session ID</th><th>Subject</th><th>Mentor</th><th>Start Time</th><th>End Time</th><th>Status</th><th>Meeting</th><th>Recording</th></tr></thead>
+            <tbody id="sessions-table-body"><tr><td colspan="8"><div class="loading-overlay"><div class="spinner"></div></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION NOTES -->
+    <section id="sec-session-notes" style="display:none">
+      <div class="page-header"><h1>Session Notes</h1><p>Notes shared by your mentors</p></div>
+      <div id="session-notes-container"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="sec-feedback" style="display:none">
+      <div class="page-header"><h1>Give Feedback</h1><p>Share your experience about a session</p></div>
+      <div class="card" style="max-width:560px">
+        <div id="feedback-alert"></div>
+        <div class="form-group">
+          <label class="form-label">Session ID</label>
+          <input type="number" id="fb-session-id" class="form-control" placeholder="Enter session ID"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Feedback</label>
+          <textarea id="fb-message" class="form-control" placeholder="Share your thoughts about this session..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button>
+      </div>
+    </section>
+
+    <!-- RATING -->
+    <section id="sec-rating" style="display:none">
+      <div class="page-header"><h1>Rate Your Mentor</h1><p>Help others by rating your mentor</p></div>
+      <div class="card" style="max-width:560px">
+        <div id="rating-alert"></div>
+        <div class="form-group">
+          <label class="form-label">Select Completed Session</label>
+          <select id="rt-session-select" class="form-control" onchange="onRatingSessionChange()">
+            <option value="">-- Select a completed session --</option>
+          </select>
+        </div>
+        <div id="rt-mentor-display" style="display:none;margin-bottom:16px;padding:10px 14px;background:var(--primary-light);border-radius:var(--radius);font-size:0.875rem">
+          👨🏫 Mentor: <strong id="rt-mentor-name">—</strong>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating</label>
+          <div class="star-rating">
+            <input type="radio" id="s5" name="rating" value="5"/><label for="s5">★</label>
+            <input type="radio" id="s4" name="rating" value="4"/><label for="s4">★</label>
+            <input type="radio" id="s3" name="rating" value="3"/><label for="s3">★</label>
+            <input type="radio" id="s2" name="rating" value="2"/><label for="s2">★</label>
+            <input type="radio" id="s1" name="rating" value="1"/><label for="s1">★</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment (optional)</label>
+          <textarea id="rt-comment" class="form-control" placeholder="Any additional comments..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+      </div>
+    </section>
+
+    <!-- INTERVIEW PREP -->
+    <section id="sec-interview-prep" style="display:none">
+      <div class="page-header"><h1>Interview Prep 🤖</h1><p>AI-powered interview preparation assistant</p></div>
+      <div class="card" style="max-width:700px">
+        <div class="form-group">
+          <label class="form-label">Topic</label>
+          <select id="ip-topic" class="form-control">
+            <option>General</option><option>Java</option><option>Python</option>
+            <option>Data Structures</option><option>Algorithms</option>
+            <option>System Design</option><option>Database</option>
+            <option>Machine Learning</option><option>Web Development</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Question</label>
+          <textarea id="ip-question" class="form-control" rows="3" placeholder="e.g. What is polymorphism in Java?"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="askInterviewPrep()" id="ip-btn">Ask AI</button>
+        <div id="ip-result" style="margin-top:20px"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="sec-profile" style="display:none">
+      <div class="page-header"><h1>My Profile</h1><p>View and update your information</p></div>
+      <div class="card" style="max-width:520px">
+        <div id="profile-alert"></div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:20px;background:var(--primary-light);border-radius:var(--radius)">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--primary),#4285f4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:white" id="profile-avatar-display">S</div>
+          <div>
+            <div style="font-weight:700;font-size:1.1rem" id="profile-fullname-display">—</div>
+            <div style="font-size:0.85rem;color:var(--text-muted)" id="profile-email-display">—</div>
+            <div style="font-size:0.78rem;margin-top:4px"><span class="badge badge-blue">STUDENT</span></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div class="profile-info-item"><div class="label">Username</div><div class="value" id="profile-username-display">—</div></div>
+          <div class="profile-info-item"><div class="label">User ID</div><div class="value" id="profile-userid-display">—</div></div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin-bottom:20px">
+        <h3 style="margin-bottom:16px">✏️ Edit Information</h3>
+        <div class="form-group">
+          <label class="form-label">Course</label>
+          <input type="text" id="profile-course" class="form-control" placeholder="e.g. Computer Science"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year</label>
+          <select id="profile-year" class="form-control">
+            <option value="">Select year</option>
+            <option>1st Year</option><option>2nd Year</option>
+            <option>3rd Year</option><option>4th Year</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="updateProfile()">💾 Save Changes</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- BOOK SESSION MODAL -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Book Session</h2>
+      <button class="modal-close" onclick="closeModal('book-modal')">✕</button>
+    </div>
+    <div id="book-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('book-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBookSession()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/api.js?v=2"></script>
+<script>
+  requireAuth('STUDENT');
+  const session = getSession();
+  let allMentors = [], allSessions = [], selectedSessionId = null;
+
+  document.getElementById('nav-name').textContent    = session.fullName;
+  document.getElementById('nav-avatar').textContent  = getInitials(session.fullName);
+  document.getElementById('dd-avatar').textContent   = getInitials(session.fullName);
+  document.getElementById('dd-name').textContent     = session.fullName;
+  document.getElementById('welcome-name').textContent = session.fullName.split(' ')[0];
+  api.get(`/api/users/${session.userId}/email`).then(r => {
+    if (r.ok) document.getElementById('dd-email').textContent = r.data.email || '—';
+  });
+  initProfileDropdown();
+  loadNotificationBell();
+  setInterval(loadNotificationBell, 10000);
+
+  function showSection(name, el) {
+    document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+    document.getElementById('sec-' + name).style.display = 'block';
+    document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'browse-mentors') loadMentors();
+    if (name === 'my-sessions') loadMySessions();
+    if (name === 'profile') loadProfile();
+    if (name === 'session-notes') loadAllSessionNotes();
+    if (name === 'rating') loadRatingSessions();
+  }
+
+  async function loadAllSessionNotes() {
+    const container = document.getElementById('session-notes-container');
+    container.innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+
+    // Get all booked sessions for this student
+    const res = await api.get(`/api/sessions/student/${session.userId}`);
+    const sessions = res.ok && Array.isArray(res.data)
+      ? res.data
+      : [];
+
+    if (!sessions.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>You have no booked sessions yet.</p></div>';
+      return;
+    }
+
+    // Fetch notes for each session in parallel
+    const results = await Promise.all(sessions.map(async s => {
+      const [notesRes, mentorName] = await Promise.all([
+        api.get(`/api/session-notes/session/${s.id}`),
+        getMentorName(s.mentorId)
+      ]);
+      return { session: s, notes: notesRes.ok ? notesRes.data : null, mentorName };
+    }));
+
+    // Separate sessions with and without notes
+    const withNotes    = results.filter(r => r.notes && (r.notes.topicsCovered || r.notes.suggestions || r.notes.additionalNotes));
+    const withoutNotes = results.filter(r => !r.notes || (!r.notes.topicsCovered && !r.notes.suggestions && !r.notes.additionalNotes));
+
+    let html = '';
+
+    if (withNotes.length) {
+      html += withNotes.map(r => `
+        <div class="card" style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:42px;height:42px;background:linear-gradient(135deg,var(--primary),#4285f4);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700">${getInitials(r.mentorName)}</div>
+              <div>
+                <div style="font-weight:700">${r.session.subject || 'General Session'}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted)">👨🏫 ${r.mentorName} &nbsp;&bull;&nbsp; 📅 ${formatDate(r.session.startTime)}</div>
+              </div>
+            </div>
+            ${statusBadge(r.session.status, r.session.startTime)}
+          </div>
+          ${r.notes.topicsCovered ? `
+            <div style="margin-bottom:14px">
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--primary);margin-bottom:6px">📚 Topics Covered</div>
+              <div style="background:var(--bg);padding:12px 16px;border-radius:var(--radius);border-left:3px solid var(--primary);white-space:pre-wrap;font-size:0.875rem">${r.notes.topicsCovered}</div>
+            </div>` : ''}
+          ${r.notes.suggestions ? `
+            <div style="margin-bottom:14px">
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#34a853;margin-bottom:6px">💡 Suggestions</div>
+              <div style="background:#f0faf3;padding:12px 16px;border-radius:var(--radius);border-left:3px solid #34a853;white-space:pre-wrap;font-size:0.875rem">${r.notes.suggestions}</div>
+            </div>` : ''}
+          ${r.notes.additionalNotes ? `
+            <div style="margin-bottom:14px">
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#b06000;margin-bottom:6px">📌 Additional Notes</div>
+              <div style="background:#fef9f0;padding:12px 16px;border-radius:var(--radius);border-left:3px solid #fbbc04;white-space:pre-wrap;font-size:0.875rem">${r.notes.additionalNotes}</div>
+            </div>` : ''}
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">🕒 Added: ${formatDate(r.notes.createdAt)}</div>
+        </div>`).join('');
+    }
+
+    if (withoutNotes.length) {
+      html += `<div class="card" style="background:var(--bg)">
+        <h3 style="margin-bottom:12px;color:var(--text-muted)">📬 Awaiting Notes (${withoutNotes.length})</h3>
+        ${withoutNotes.map(r => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <span style="font-weight:600">${r.session.subject || 'General Session'}</span>
+              <span style="font-size:0.82rem;color:var(--text-muted);margin-left:8px">— ${r.mentorName}</span>
+            </div>
+            ${statusBadge(r.session.status, r.session.startTime)}
+          </div>`).join('')}
+      </div>`;
+    }
+
+    if (!html) {
+      html = '<div class="empty-state"><div class="empty-icon">📝</div><p>No session notes available yet.</p></div>';
+    }
+
+    container.innerHTML = html;
+  }
+
+  async function loadProfile() {
+    const s = getSession();
+    document.getElementById('profile-avatar-display').textContent  = getInitials(s.fullName);
+    document.getElementById('profile-fullname-display').textContent = s.fullName;
+    document.getElementById('profile-username-display').textContent = s.username;
+    document.getElementById('profile-userid-display').textContent   = '#' + s.userId;
+    const userRes = await api.get(`/api/users/${s.userId}/email`);
+    if (userRes.ok) document.getElementById('profile-email-display').textContent = userRes.data.email || '—';
+    // load existing course/year from student service
+    const stuRes = await api.get('/api/students');
+    if (stuRes.ok && Array.isArray(stuRes.data)) {
+      const me = stuRes.data.find(x => String(x.userId) === String(s.userId));
+      if (me) {
+        document.getElementById('profile-course').value = me.course || '';
+        document.getElementById('profile-year').value   = me.year   || '';
+      }
+    }
+  }
+
+  // ===== DASHBOARD =====
+  async function loadDashboard() {
+    const [sessionsRes, mentorRes] = await Promise.all([
+      api.get('/api/sessions'),
+      api.get('/api/mentors')
+    ]);
+
+    const sessions = sessionsRes.ok && Array.isArray(sessionsRes.data) ? sessionsRes.data : [];
+    allSessions = sessions;
+
+    // Enrich mentors with names and ratings
+    if (mentorRes.ok && Array.isArray(mentorRes.data)) {
+      allMentors = await Promise.all(mentorRes.data.map(async m => {
+        const [userRes, ratingRes] = await Promise.all([
+          api.get(`/api/users/${m.userId}/email`),
+          api.get(`/api/ratings/mentor/${m.id}/average`)
+        ]);
+        return {
+          ...m,
+          fullName: userRes.ok ? (userRes.data.fullName || 'Mentor #' + m.id) : 'Mentor #' + m.id,
+          averageRating: ratingRes.ok ? (ratingRes.data.averageRating || 0) : 0
+        };
+      }));
+    }
+
+    // Get student's bookings
+    const bookingsRes = await api.get(`/api/sessions/student/${session.userId}`);
+    const myBookedSessions = bookingsRes.ok && Array.isArray(bookingsRes.data) ? bookingsRes.data : [];
+    const mySessionIds = new Set(myBookedSessions.map(s => s.id));
+
+    const now = new Date();
+    // Show OPEN sessions that are in the future
+    const available = sessions.filter(s =>
+      s.status === 'OPEN' && new Date(s.startTime) > now
+    ).sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+    const completed = myBookedSessions.filter(s => (s.bookingStatus || s.status) === 'COMPLETED');
+    const booked    = myBookedSessions.filter(s => ['CONFIRMED','PENDING'].includes(s.bookingStatus || s.status) && new Date(s.startTime) > new Date());
+
+    document.getElementById('stat-mentors').textContent   = allMentors.length;
+    document.getElementById('stat-sessions').textContent  = myBookedSessions.length;
+    document.getElementById('stat-completed').textContent = completed.length;
+    document.getElementById('stat-booked').textContent    = booked.length;
+
+    const tbody = available.slice(0, 20).map(s => {
+      const mentor = allMentors.find(m => m.id === s.mentorId);
+      const mentorName = mentor ? mentor.fullName : 'Mentor #' + s.mentorId;
+      const alreadyBooked = mySessionIds.has(s.id);
+      return `<tr>
+        <td>#${s.id}</td>
+        <td>${s.subject || 'General Session'}</td>
+        <td>${mentorName}</td>
+        <td>${formatDate(s.startTime)}</td>
+        <td>${statusBadge(s.status, s.startTime)}</td>
+        <td>${alreadyBooked
+          ? '<span class="badge badge-green">✅ Booked</span>'
+          : `<button class="btn btn-primary btn-sm" onclick="openBookModal(${s.id})">Book</button>`
+        }</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📅</div><p>No available sessions</p></div></td></tr>';
+
+    document.getElementById('dashboard-sessions').innerHTML = `
+      <div class="table-wrapper"><table>
+        <thead><tr><th>ID</th><th>Subject</th><th>Mentor</th><th>Start Time</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${tbody}</tbody>
+      </table></div>`;
+  }
+
+  // ===== BROWSE MENTORS =====
+  async function loadMentors() {
+    document.getElementById('mentors-grid').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+    const res = await api.get('/api/mentors');
+    if (!res.ok || !Array.isArray(res.data)) {
+      document.getElementById('mentors-grid').innerHTML = '<div class="alert alert-error">Failed to load mentors.</div>'; return;
+    }
+    // Enrich each mentor with fullName and averageRating
+    const enriched = await Promise.all(res.data.map(async m => {
+      const [userRes, ratingRes] = await Promise.all([
+        api.get(`/api/users/${m.userId}/email`),
+        api.get(`/api/ratings/mentor/${m.id}/average`)
+      ]);
+      return {
+        ...m,
+        fullName: userRes.ok ? (userRes.data.fullName || 'Mentor #' + m.id) : 'Mentor #' + m.id,
+        averageRating: ratingRes.ok ? (ratingRes.data.averageRating || 0) : 0
+      };
+    }));
+    allMentors = enriched;
+    renderMentors(enriched);
+  }
+
+  function renderMentors(mentors) {
+    if (!mentors.length) {
+      document.getElementById('mentors-grid').innerHTML = '<div class="empty-state"><div class="empty-icon">👨🏫</div><p>No mentors found</p></div>';
+      return;
+    }
+    document.getElementById('mentors-grid').innerHTML = mentors.map(m => `
+      <div class="mentor-card">
+        <div class="mentor-card-header">
+          <div class="mentor-avatar">${getInitials(m.fullName || 'M')}</div>
+          <div>
+            <div class="mentor-name">${m.fullName || 'Mentor #' + m.id}</div>
+            <div class="mentor-expertise">${m.expertise || 'General'}</div>
+          </div>
+        </div>
+        <div class="mentor-meta">
+          <div class="mentor-meta-item">🏆 <span>${m.experience || 'N/A'} experience</span></div>
+          <div class="mentor-meta-item">⭐ <span class="stars">${renderStars(m.averageRating)}</span> <span>(${(m.averageRating || 0).toFixed(1)})</span></div>
+          ${m.bio ? `<div class="mentor-meta-item">📄 <span>${m.bio}</span></div>` : ''}
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="viewMentorSessions(${m.id})">View Sessions</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function filterMentors() {
+    const q = document.getElementById('mentor-search').value.toLowerCase();
+    renderMentors(allMentors.filter(m =>
+      (m.expertise || '').toLowerCase().includes(q) ||
+      (m.fullName  || '').toLowerCase().includes(q)
+    ));
+  }
+
+  async function viewMentorSessions(mentorId) {
+    showSection('my-sessions', null);
+    document.getElementById('sessions-table-body').innerHTML = '<tr><td colspan="8"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>';
+    const res = await api.get(`/api/sessions/mentor/${mentorId}`);
+    await renderSessionsTable(res.ok ? (Array.isArray(res.data) ? res.data : []) : []);
+  }
+
+  // ===== MY SESSIONS =====
+  let allMySessions = [];
+
+  async function loadMySessions() {
+    document.getElementById('sessions-table-body').innerHTML = '<tr><td colspan="8"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>';
+    const res = await api.get(`/api/sessions/student/${session.userId}`);
+    allMySessions = res.ok && Array.isArray(res.data) ? res.data : [];
+    await renderSessionsTable(allMySessions);
+  }
+
+  function switchSessionTab(tab, el) {
+    document.querySelectorAll('#sec-my-sessions .tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    const now = new Date();
+    if (tab === 'upcoming') {
+      const upcoming = allMySessions.filter(s => ['CONFIRMED','PENDING'].includes(s.bookingStatus || s.sessionStatus) && new Date(s.startTime) > now);
+      renderSessionsTable(upcoming);
+    } else if (tab === 'completed') {
+      const completed = allMySessions.filter(s => (s.bookingStatus || s.sessionStatus) === 'COMPLETED');
+      renderSessionsTable(completed);
+    } else {
+      renderSessionsTable(allMySessions);
+    }
+  }
+
+  async function getMentorName(mentorId) {
+    if (!mentorId || mentorId === 0) return '—';
+    try {
+      const res = await api.get(`/api/mentors/${mentorId}`);
+      if (res.ok && res.data) {
+        const userId = res.data.userId;
+        const userRes = await api.get(`/api/users/${userId}/email`);
+        return userRes.ok ? (userRes.data.fullName || 'Mentor #' + mentorId) : 'Mentor #' + mentorId;
+      }
+    } catch {}
+    return 'Mentor #' + mentorId;
+  }
+
+  function bookingStatusBadge(status) {
+    const map = {
+      PENDING:   'badge-orange',
+      CONFIRMED: 'badge-green',
+      CANCELLED: 'badge-red',
+      COMPLETED: 'badge-grey',
+      MISSED:    'badge-orange'
+    };
+    return `<span class="badge ${map[status] || 'badge-grey'}">${status}</span>`;
+  }
+
+  async function renderSessionsTable(sessions) {
+    if (!sessions.length) {
+      document.getElementById('sessions-table-body').innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📅</div><p>No sessions found</p></div></td></tr>';
+      return;
+    }
+    const enriched = await Promise.all(sessions.map(async s => ({
+      ...s, mentorName: await getMentorName(s.mentorId)
+    })));
+    document.getElementById('sessions-table-body').innerHTML = enriched.map(s => {
+      const bookingStatus = s.bookingStatus || s.sessionStatus || s.status;
+      const isUpcoming = bookingStatus === 'CONFIRMED' && new Date(s.startTime) > new Date();
+      const meetingBtn = isUpcoming && s.meetingLink
+        ? `<a href="${s.meetingLink}" target="_blank" class="btn btn-primary btn-sm">📹 Join</a>`
+        : '—';
+      const recordingBtn = s.recordingLink
+        ? `<a href="${s.recordingLink}" target="_blank" class="btn btn-secondary btn-sm">▶ Watch</a>`
+        : '—';
+      return `<tr>
+        <td>#${s.id}</td>
+        <td>${s.subject || 'General'}</td>
+        <td>${s.mentorName}</td>
+        <td>${formatDate(s.startTime)}</td>
+        <td>${formatDate(s.endTime)}</td>
+        <td>${bookingStatusBadge(bookingStatus)}</td>
+        <td>${meetingBtn}</td>
+        <td>${recordingBtn}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ===== BOOK SESSION =====
+  function openBookModal(sessionId) {
+    selectedSessionId = sessionId;
+    const s = allSessions.find(x => x.id === sessionId) || {};
+    document.getElementById('book-modal-body').innerHTML = `
+      <div class="alert alert-info">You are about to book session <strong>#${sessionId}</strong></div>
+      <p><strong>Subject:</strong> ${s.subject || 'General Session'}</p>
+      <p><strong>Start:</strong> ${formatDate(s.startTime)}</p>
+      <p><strong>End:</strong> ${formatDate(s.endTime)}</p>
+      <p style="margin-top:12px">Your Student ID: <strong>${session.userId}</strong></p>`;
+    openModal('book-modal');
+  }
+
+  async function confirmBookSession() {
+    if (!selectedSessionId) return;
+    const session_data = allSessions.find(x => x.id === selectedSessionId) || {};
+    const mentor = allMentors.find(m => m.id === session_data.mentorId);
+    const body = { studentId: parseInt(session.userId) };
+    if (mentor) body.mentorUserId = mentor.userId;
+    const res = await api.put(`/api/sessions/${selectedSessionId}/book`, body);
+    if (res.ok && res.data.success) {
+      showToast('Session booked successfully! Mentor will confirm shortly.', 'success');
+      closeModal('book-modal');
+      loadDashboard();
+      setTimeout(loadNotificationBell, 2000);
+    } else {
+      showToast(getFriendlyError(res, 'Failed to book session.'), 'error');
+    }
+  }
+
+  // ===== FEEDBACK =====
+  async function submitFeedback() {
+    const sessionId = document.getElementById('fb-session-id').value;
+    const feedbackMessage = document.getElementById('fb-message').value.trim();
+    if (!sessionId) { document.getElementById('feedback-alert').innerHTML = '<div class="alert alert-error">⚠️ Please enter a Session ID.</div>'; return; }
+    if (!feedbackMessage) { document.getElementById('feedback-alert').innerHTML = '<div class="alert alert-error">⚠️ Please write your feedback before submitting.</div>'; return; }
+    if (feedbackMessage.length < 10) { document.getElementById('feedback-alert').innerHTML = '<div class="alert alert-error">⚠️ Feedback must be at least 10 characters.</div>'; return; }
+    const res = await api.post('/api/feedback', { sessionId: parseInt(sessionId), studentId: parseInt(session.userId), feedbackMessage });
+    if (res.ok && res.data.success) {
+      document.getElementById('feedback-alert').innerHTML = '<div class="alert alert-success">✅ Feedback submitted successfully! Thank you.</div>';
+      document.getElementById('fb-session-id').value = '';
+      document.getElementById('fb-message').value = '';
+    } else {
+      document.getElementById('feedback-alert').innerHTML = `<div class="alert alert-error">${getFriendlyError(res, 'Failed to submit feedback.')}</div>`;
+    }
+  }
+
+  // ===== RATING =====
+  async function loadRatingSessions() {
+    const select = document.getElementById('rt-session-select');
+    select.innerHTML = '<option value="">-- Select a completed session --</option>';
+    document.getElementById('rt-mentor-display').style.display = 'none';
+    const res = await api.get(`/api/sessions/student/${session.userId}`);
+    const sessions = res.ok && Array.isArray(res.data) ? res.data.filter(s => (s.bookingStatus || s.sessionStatus) === 'COMPLETED') : [];
+    for (const s of sessions) {
+      const mentorName = await getMentorName(s.mentorId);
+      const opt = document.createElement('option');
+      opt.value = JSON.stringify({ sessionId: s.id, mentorId: s.mentorId, mentorName });
+      opt.textContent = `#${s.id} — ${s.subject || 'General Session'} (${mentorName})`;
+      select.appendChild(opt);
+    }
+    if (!sessions.length) {
+      select.innerHTML = '<option value="">No completed sessions found</option>';
+    }
+  }
+
+  function onRatingSessionChange() {
+    const val = document.getElementById('rt-session-select').value;
+    const display = document.getElementById('rt-mentor-display');
+    if (!val) { display.style.display = 'none'; return; }
+    const data = JSON.parse(val);
+    document.getElementById('rt-mentor-name').textContent = data.mentorName;
+    display.style.display = 'block';
+  }
+
+  async function submitRating() {
+    const val = document.getElementById('rt-session-select').value;
+    const ratingEl = document.querySelector('input[name="rating"]:checked');
+    const comment  = document.getElementById('rt-comment').value.trim();
+    if (!val)     { document.getElementById('rating-alert').innerHTML = '<div class="alert alert-error">⚠️ Please select a session.</div>'; return; }
+    if (!ratingEl){ document.getElementById('rating-alert').innerHTML = '<div class="alert alert-error">⚠️ Please select a star rating before submitting.</div>'; return; }
+    const { sessionId, mentorId } = JSON.parse(val);
+    const body = { sessionId, studentId: parseInt(session.userId), mentorId, rating: parseInt(ratingEl.value), comment };
+    const res = await api.post('/api/ratings', body);
+    if (res.ok && res.data.success) {
+      document.getElementById('rating-alert').innerHTML = '<div class="alert alert-success">✅ Rating submitted! Thank you for your feedback.</div>';
+      document.getElementById('rt-session-select').value = '';
+      document.getElementById('rt-mentor-display').style.display = 'none';
+      document.getElementById('rt-comment').value = '';
+      document.querySelectorAll('input[name="rating"]').forEach(r => r.checked = false);
+    } else {
+      const msg = res.data?.message || '';
+      if (msg.includes('already exists') || msg.includes('already exist')) {
+        document.getElementById('rating-alert').innerHTML = '<div class="alert alert-warning">⚠️ You have already rated this session.</div>';
+      } else {
+        document.getElementById('rating-alert').innerHTML = `<div class="alert alert-error">${getFriendlyError(res, 'Failed to submit rating.')}</div>`;
+      }
+    }
+  }
+
+  // ===== INTERVIEW PREP =====
+  async function askInterviewPrep() {
+    const topic    = document.getElementById('ip-topic').value;
+    const question = document.getElementById('ip-question').value.trim();
+    if (!question) { showToast('⚠️ Please enter a question first.', 'warning'); return; }
+    if (question.length < 5) { showToast('⚠️ Question is too short. Please be more specific.', 'warning'); return; }
+    const btn = document.getElementById('ip-btn');
+    btn.disabled = true; btn.textContent = '🤔 Thinking...';
+    document.getElementById('ip-result').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+    const res = await api.post('/api/students/interview-prep', { topic, question });
+    btn.disabled = false; btn.textContent = 'Ask AI';
+    if (res.ok && res.data.answer) {
+      document.getElementById('ip-result').innerHTML = `
+        <div class="card" style="background:var(--bg)">
+          <h3>💡 Answer</h3>
+          <p style="margin-top:8px;color:var(--text);white-space:pre-wrap">${res.data.answer}</p>
+        </div>`;
+    } else {
+      document.getElementById('ip-result').innerHTML = `<div class="alert alert-error">${getFriendlyError(res, 'Failed to get answer. Please try again.')}</div>`;
+    }
+  }
+
+  // ===== PROFILE =====
+  async function updateProfile() {
+    const course = document.getElementById('profile-course').value.trim();
+    const year   = document.getElementById('profile-year').value;
+    if (!course) { document.getElementById('profile-alert').innerHTML = '<div class="alert alert-error">⚠️ Please enter your course name.</div>'; return; }
+    if (!year)   { document.getElementById('profile-alert').innerHTML = '<div class="alert alert-error">⚠️ Please select your year.</div>'; return; }
+    const res = await api.put('/api/students/profile', { course, year });
+    if (res.ok && res.data.success) {
+      document.getElementById('profile-alert').innerHTML = '<div class="alert alert-success">✅ Profile updated successfully!</div>';
+    } else {
+      document.getElementById('profile-alert').innerHTML = `<div class="alert alert-error">${getFriendlyError(res, 'Failed to update profile.')}</div>`;
+    }
+  }
+
+  // Initial load
+  loadDashboard();
+</script>
+</body>
+</html>

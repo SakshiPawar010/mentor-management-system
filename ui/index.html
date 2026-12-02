@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MentorConnect — Login</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%); }
+    .auth-wrapper { width: 100%; max-width: 460px; padding: 16px; }
+    .auth-brand { text-align: center; margin-bottom: 28px; }
+    .auth-brand .logo { width: 56px; height: 56px; background: white; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .auth-brand h1 { color: white; font-size: 1.6rem; }
+    .auth-brand p  { color: rgba(255,255,255,0.8); font-size: 0.9rem; }
+    .auth-card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .auth-tab { flex: 1; padding: 10px; background: none; border: none; font-size: 0.95rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+    .auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .role-selector { display: flex; gap: 10px; margin-bottom: 18px; }
+    .role-btn { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: var(--radius); background: white; cursor: pointer; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); transition: all 0.15s; }
+    .role-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .role-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .role-btn .role-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .divider { text-align: center; color: var(--text-muted); font-size: 0.8rem; margin: 16px 0; position: relative; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border); }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+    .admin-note { background: #fef3e2; border: 1px solid #fde8b0; border-radius: var(--radius); padding: 10px 14px; font-size: 0.8rem; color: #b06000; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+    #login-role-selector { display: flex; gap: 10px; margin-bottom: 18px; }
+    .login-role-btn { flex: 1; padding: 8px; border: 2px solid var(--border); border-radius: var(--radius); background: white; cursor: pointer; text-align: center; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); transition: all 0.15s; }
+    .login-role-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  </style>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-brand">
+    <div class="logo">🎓</div>
+    <h1>MentorConnect</h1>
+    <p>Mentor Management System</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form" class="auth-form active">
+      <div id="login-role-selector">
+        <button class="login-role-btn active" onclick="setLoginRole('STUDENT', this)">🎒 Student</button>
+        <button class="login-role-btn" onclick="setLoginRole('MENTOR', this)">👨‍🏫 Mentor</button>
+        <button class="login-role-btn" onclick="setLoginRole('ADMIN', this)">🛡️ Admin</button>
+      </div>
+      <div id="admin-note" class="admin-note" style="display:none;">
+        🔒 Admin access is restricted. Contact your system administrator.
+      </div>
+      <div id="login-alert"></div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="login-username" class="form-control" placeholder="Enter your username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" />
+      </div>
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="handleLogin()">Sign In</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="auth-form">
+      <div class="role-selector">
+        <button class="role-btn active" onclick="setRegisterRole('STUDENT', this)">
+          <span class="role-icon">🎒</span>Student
+        </button>
+        <button class="role-btn" onclick="setRegisterRole('MENTOR', this)">
+          <span class="role-icon">👨‍🏫</span>Mentor
+        </button>
+      </div>
+      <div id="register-alert"></div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="reg-fullname" class="form-control" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="reg-username" class="form-control" placeholder="Choose a username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="reg-password" class="form-control" placeholder="Min 6 chars, 1 uppercase, 1 digit, 1 special" oninput="checkPasswordStrength(this.value)"/>
+        <div id="password-strength" style="margin-top:8px;display:none">
+          <div style="display:flex;gap:4px;margin-bottom:4px">
+            <div id="ps-bar" style="height:4px;border-radius:2px;transition:all 0.3s;flex:1"></div>
+          </div>
+          <div id="ps-text" style="font-size:0.75rem"></div>
+          <div style="margin-top:6px;font-size:0.75rem;color:var(--text-muted)">
+            <span id="ps-len">✗</span> At least 6 characters &nbsp;
+            <span id="ps-upper">✗</span> Uppercase &nbsp;
+            <span id="ps-digit">✗</span> Digit &nbsp;
+            <span id="ps-special">✗</span> Special character
+          </div>
+        </div>
+      </div>
+
+      <!-- Student fields -->
+      <div id="student-fields">
+        <div class="form-group">
+          <label class="form-label">Course</label>
+          <input type="text" id="reg-course" class="form-control" placeholder="e.g. Computer Science" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year</label>
+          <select id="reg-year" class="form-control">
+            <option value="">Select year</option>
+            <option>1st Year</option><option>2nd Year</option>
+            <option>3rd Year</option><option>4th Year</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mentor fields -->
+      <div id="mentor-fields" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Expertise</label>
+          <input type="text" id="reg-expertise" class="form-control" placeholder="e.g. Java, Machine Learning" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Experience</label>
+          <input type="text" id="reg-experience" class="form-control" placeholder="e.g. 5 years" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="handleRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  let loginRole = 'STUDENT';
+  let registerRole = 'STUDENT';
+
+  // Redirect if already logged in
+  if (isLoggedIn()) {
+    const role = localStorage.getItem('mm_role');
+    if (role === 'STUDENT') window.location.href = 'student-dashboard.html';
+    else if (role === 'MENTOR') window.location.href = 'mentor-dashboard.html';
+    else if (role === 'ADMIN') window.location.href = 'admin-dashboard.html';
+  }
+
+  function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', (i === 0) === (tab === 'login')));
+    document.getElementById('login-form').classList.toggle('active', tab === 'login');
+    document.getElementById('register-form').classList.toggle('active', tab === 'register');
+  }
+
+  function setLoginRole(role, el) {
+    loginRole = role;
+    document.querySelectorAll('.login-role-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('admin-note').style.display = role === 'ADMIN' ? 'flex' : 'none';
+  }
+
+  function setRegisterRole(role, el) {
+    registerRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('student-fields').style.display = role === 'STUDENT' ? 'block' : 'none';
+    document.getElementById('mentor-fields').style.display  = role === 'MENTOR'  ? 'block' : 'none';
+  }
+
+  function showAlert(id, msg, type) {
+    document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  }
+
+  // ===== VALIDATION HELPERS =====
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function validatePassword(password) {
+    const errors = [];
+    if (password.length < 6)           errors.push('at least 6 characters');
+    if (!/[A-Z]/.test(password))       errors.push('1 uppercase letter');
+    if (!/[a-z]/.test(password))       errors.push('1 lowercase letter');
+    if (!/[0-9]/.test(password))       errors.push('1 digit');
+    if (!/[^A-Za-z0-9]/.test(password)) errors.push('1 special character');
+    return errors;
+  }
+
+  function validateUsername(username) {
+    if (username.length < 3) return 'Username must be at least 3 characters.';
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) return 'Username can only contain letters, numbers and underscores.';
+    return null;
+  }
+
+  function checkPasswordStrength(password) {
+    const el = document.getElementById('password-strength');
+    if (!el) return;
+    el.style.display = password.length > 0 ? 'block' : 'none';
+    const hasLen     = password.length >= 6;
+    const hasUpper   = /[A-Z]/.test(password);
+    const hasDigit   = /[0-9]/.test(password);
+    const hasSpecial = /[^A-Za-z0-9]/.test(password);
+    const hasLower   = /[a-z]/.test(password);
+    const score = [hasLen, hasUpper, hasLower, hasDigit, hasSpecial].filter(Boolean).length;
+    const bar  = document.getElementById('ps-bar');
+    const text = document.getElementById('ps-text');
+    const colors = ['#ea4335','#ea4335','#fbbc04','#34a853','#1a73e8'];
+    const labels = ['','Very Weak','Weak','Good','Strong','Very Strong'];
+    bar.style.width = (score * 20) + '%';
+    bar.style.background = colors[score - 1] || '#ea4335';
+    text.textContent = labels[score] || '';
+    text.style.color = colors[score - 1] || '#ea4335';
+    const tick = ok => ok ? '<span style="color:#34a853">✓</span>' : '<span style="color:#ea4335">✗</span>';
+    document.getElementById('ps-len').outerHTML     = tick(hasLen)     + ' At least 6 characters &nbsp;';
+    document.getElementById('ps-upper').outerHTML   = tick(hasUpper)   + ' Uppercase &nbsp;';
+    document.getElementById('ps-digit').outerHTML   = tick(hasDigit)   + ' Digit &nbsp;';
+    document.getElementById('ps-special').outerHTML = tick(hasSpecial) + ' Special character';
+  }
+
+  async function handleLogin() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!username) { showAlert('login-alert', 'Please enter your username.', 'error'); return; }
+    if (!password) { showAlert('login-alert', 'Please enter your password.', 'error'); return; }
+
+    // Admin: check hardcoded credentials only
+    if (loginRole === 'ADMIN') {
+      const admin = ADMIN_CREDENTIALS.find(a => a.username === username && a.password === password);
+      if (!admin) { showAlert('login-alert', 'Invalid admin credentials.', 'error'); return; }
+      // Login via backend to get JWT
+      const res = await api.post('/api/users/login', { username, password }, false);
+      if (res.ok && res.data.token) {
+        saveSession({ ...res.data, username });
+        if (res.data.role !== 'ADMIN') { showAlert('login-alert', 'This account does not have admin privileges.', 'error'); return; }
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        // Fallback: use hardcoded session without backend token (for demo)
+        saveSession({ token: 'admin-local', userId: 0, role: 'ADMIN', fullName: admin.fullName, username });
+        window.location.href = 'admin-dashboard.html';
+      }
+      return;
+    }
+
+    const res = await api.post('/api/users/login', { username, password }, false);
+    if (!res.ok || !res.data.token) {
+      showAlert('login-alert', res.data?.message || 'Invalid username or password.', 'error'); return;
+    }
+    if (res.data.role !== loginRole) {
+      showAlert('login-alert', `This account is registered as ${res.data.role}, not ${loginRole}.`, 'error'); return;
+    }
+    saveSession({ ...res.data, username });
+    if (res.data.role === 'STUDENT') window.location.href = 'student-dashboard.html';
+    else if (res.data.role === 'MENTOR') window.location.href = 'mentor-dashboard.html';
+  }
+
+  async function handleRegister() {
+    const fullName  = document.getElementById('reg-fullname').value.trim();
+    const username  = document.getElementById('reg-username').value.trim();
+    const email     = document.getElementById('reg-email').value.trim();
+    const password  = document.getElementById('reg-password').value;
+
+    // Validate full name
+    if (!fullName) { showAlert('register-alert', 'Please enter your full name.', 'error'); return; }
+    if (fullName.length < 2) { showAlert('register-alert', 'Full name must be at least 2 characters.', 'error'); return; }
+
+    // Validate username
+    const usernameError = validateUsername(username);
+    if (usernameError) { showAlert('register-alert', usernameError, 'error'); return; }
+
+    // Validate email
+    if (!email) { showAlert('register-alert', 'Please enter your email.', 'error'); return; }
+    if (!validateEmail(email)) { showAlert('register-alert', 'Please enter a valid email address (e.g. user@example.com).', 'error'); return; }
+
+    // Validate password
+    if (!password) { showAlert('register-alert', 'Please enter a password.', 'error'); return; }
+    const pwErrors = validatePassword(password);
+    if (pwErrors.length > 0) {
+      showAlert('register-alert', `Password must contain: ${pwErrors.join(', ')}.`, 'error'); return;
+    }
+
+    const body = { fullName, username, email, password, role: registerRole };
+    if (registerRole === 'STUDENT') {
+      body.course = document.getElementById('reg-course').value.trim();
+      body.year   = document.getElementById('reg-year').value;
+    } else {
+      body.expertise  = document.getElementById('reg-expertise').value.trim();
+      body.experience = document.getElementById('reg-experience').value.trim();
+    }
+
+    showAlert('register-alert', 'Creating account...', 'info');
+    try {
+      const res = await api.post('/api/users/register', body, false);
+      if (res.ok && res.data.success) {
+        showAlert('register-alert', 'Account created! Please sign in.', 'success');
+        setTimeout(() => switchAuthTab('login'), 1500);
+      } else {
+        showAlert('register-alert', res.data?.message || res.data || 'Registration failed. Try again.', 'error');
+      }
+    } catch(e) {
+      showAlert('register-alert', 'Cannot connect to server. Make sure all services are running. Error: ' + e.message, 'error');
+    }
+  }
+
+  // Allow Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('login-form').classList.contains('active')) handleLogin();
+      else handleRegister();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Maven build output
+target/
+*.class
+
+# Logs
+logs/
+*.log
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.eclipse
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / secrets (DO NOT commit)
+*.env
+.env

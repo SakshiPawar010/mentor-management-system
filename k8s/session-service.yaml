@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-service
+  namespace: mentor-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: session-service
+  template:
+    metadata:
+      labels:
+        app: session-service
+    spec:
+      containers:
+      - name: session-service
+        image: 554949496620.dkr.ecr.us-east-1.amazonaws.com/mentor-management/session-service:latest
+        ports:
+        - containerPort: 8083
+        env:
+        - name: SERVER_PORT
+          value: "8083"
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: "http://eureka-server:8761/eureka/"
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:mysql://10.0.1.100:3306/session_db"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "mentorapp"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "Mentor@123"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-service
+  namespace: mentor-management
+spec:
+  type: ClusterIP
+  selector:
+    app: session-service
+  ports:
+  - port: 8083
+    targetPort: 8083
